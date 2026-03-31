@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1628">
+<title>Wavelength — Antigravity</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:       #0a1628;
+    --navy-mid:   #0f1e38;
+    --navy-light: #162444;
+    --navy-card:  #0d1a30;
+    --gold:       #C4973A;
+    --gold-light: #D4A843;
+    --gold-dim:   rgba(196,151,58,0.15);
+    --text:       #e8eef8;
+    --text-mid:   #94a8c4;
+    --text-dim:   #5a7090;
+    --border:     rgba(255,255,255,0.07);
+    --border-mid: rgba(255,255,255,0.12);
+
+    /* Stance colors */
+    --nav: #D4A843;
+    --anc: #2EADA4;
+    --cat: #7B6BA8;
+    --sen: #8B4A8B;
+    --sag: #7EC4A8;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+
+    --focus-ring: 0 0 0 2px var(--navy), 0 0 0 4px var(--gold-light);
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Skip Link ── */
+  .skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 8px 16px;
+    z-index: 300;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 0 0 var(--radius-sm) 0;
+    transition: top 0.15s;
+  }
+  .skip-link:focus { top: 0; }
+
+  /* ── Focus States ── */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ── Visually Hidden ── */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    padding-top: env(safe-area-inset-top, 0);
+    padding-left: max(24px, env(safe-area-inset-left, 0));
+    padding-right: max(24px, env(safe-area-inset-right, 0));
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+  }
+
+  .wordmark {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wordmark-wave {
+    width: 20px;
+    height: 14px;
+    opacity: 0.9;
+  }
+
+  .team-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 3px 10px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .header-spacer { flex: 1; }
+
+  /* ── Roger Banner (desktop: pill in header, mobile: banner below tabs) ── */
+  .roger-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(196,151,58,0.3);
+    border-radius: 100px;
+    padding: 5px 14px 5px 10px;
+    font-size: 12px;
+    color: var(--gold-light);
+    max-width: 380px;
+    cursor: default;
+  }
+
+  .roger-banner {
+    display: none;
+    background: var(--gold-dim);
+    border-bottom: 1px solid rgba(196,151,58,0.2);
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--gold-light);
+    line-height: 1.5;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .roger-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roger-dot { animation: none; }
+    .person-card, .tab-btn, .drawer, .overlay {
+      transition: none !important;
+    }
+  }
+
+  /* ── Tab Nav ── */
+  .tab-nav {
+    display: flex;
+    gap: 2px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--navy-mid);
+  }
+
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    letter-spacing: 0.01em;
+    margin-bottom: -1px;
+    touch-action: manipulation;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--gold);
+  }
+
+  .tab-btn:focus-visible {
+    box-shadow: var(--focus-ring);
+    border-radius: 4px 4px 0 0;
+  }
+
+  /* ── Main Content ── */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0));
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel[aria-hidden="false"] { display: block; }
+
+  /* ── Section labels ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  /* ── Tab intro ── */
+  .tab-intro {
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* ══════════════════════════════════
+     PEOPLE TAB
+  ══════════════════════════════════ */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .person-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    touch-action: manipulation;
+  }
+
+  .person-card-accent {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+
+  .person-card:hover {
+    border-color: var(--border-mid);
+    transform: translateY(-1px);
+  }
+
+  .person-card:hover .person-card-accent { opacity: 1; }
+
+  .person-card:focus-visible {
+    box-shadow: var(--focus-ring);
+    border-color: var(--border-mid);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .initials-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .card-meta { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .star-badge {
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.8;
+  }
+
+  .card-archetype {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  /* Card insight line — the "answer" before data */
+  .card-insight {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .stat-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .role-chip {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-mid);
+    border: 1px solid var(--border);
+  }
+
+  .watch-flag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #f59e0b;
+    margin-top: 10px;
+    padding: 5px 8px;
+    background: rgba(245,158,11,0.08);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+
+  /* ══════════════════════════════════
+     TEAM TAB
+  ══════════════════════════════════ */
+  .team-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .team-layout { grid-template-columns: 1fr; }
+  }
+
+  .team-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .team-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    text-wrap: balance;
+  }
+
+  .team-card-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+
+  .stance-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .stance-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-mid);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .stance-bar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .stance-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .stance-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    width: 20px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .insight-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insight-item {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.55;
+  }
+
+  .insight-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .insight-item strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .gap-flag {
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-top: 16px;
+  }
+
+  .gap-flag-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f59e0b;
+    margin-bottom: 6px;
+  }
+
+  .gap-flag-text {
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .team-wide-card {
+    grid-column: 1 / -1;
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  /* ══════════════════════════════════
+     PULSE TAB
+  ══════════════════════════════════ */
+  .pulse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .pulse-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .pulse-card.status-watch {
+    border-color: rgba(245,158,11,0.25);
+  }
+
+  .pulse-card.status-alert {
+    border-color: rgba(239,68,68,0.25);
+  }
+
+  .pulse-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .pulse-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pulse-initials {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
+  .pulse-person {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .pulse-status-chip {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 100px;
+  }
+
+  .chip-stable {
+    background: rgba(52,211,153,0.1);
+    color: #34d399;
+    border: 1px solid rgba(52,211,153,0.2);
+  }
+
+  .chip-watch {
+    background: rgba(245,158,11,0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+
+  .chip-alert {
+    background: rgba(239,68,68,0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .chip-congruent {
+    background: rgba(99,179,237,0.1);
+    color: #63b3ed;
+    border: 1px solid rgba(99,179,237,0.2);
+  }
+
+  .energy-row {
+    margin-bottom: 10px;
+  }
+
+  .energy-row-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .energy-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+
+  .energy-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-mid);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .energy-track {
+    height: 5px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .energy-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .fill-source { background: #63b3ed; }
+  .fill-display { background: var(--gold); }
+  .fill-flex   { background: var(--sag); }
+
+  .pulse-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════
+     PROFILE DRAWER
+  ══════════════════════════════════ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,20,0.6);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 400px;
+    max-width: 100vw;
+    background: var(--navy-mid);
+    border-left: 1px solid var(--border-mid);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .drawer-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 2px;
+  }
+
+  .drawer-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .drawer-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+
+  .drawer-close:hover { background: rgba(255,255,255,0.12); }
+
+  .drawer-close:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+
+  .drawer-sub {
+    font-size: 13px;
+    color: var(--text-mid);
+  }
+
+  .drawer-stance-pip {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+    overscroll-behavior: contain;
+  }
+
+  .drawer-section {
+    margin-bottom: 24px;
+  }
+
+  .drawer-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .strength-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+  }
+
+  .strength-label {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .strength-score {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+
+  .freq-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .freq-name {
+    font-size: 12px;
+    color: var(--text-mid);
+    width: 120px;
+    flex-shrink: 0;
+  }
+
+  .freq-bar-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .freq-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--gold-light);
+    opacity: 0.7;
+  }
+
+  .freq-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .roger-insight {
+    background: var(--gold-dim);
+    border: 1px solid rgba(196,151,58,0.25);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+
+  .roger-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .roger-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    margin-bottom: 6px;
+    color: var(--text-mid);
+  }
+
+  .role-tag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .role-tag-score {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 4px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .main {
+      padding: 20px 16px;
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0));
+    }
+    .header {
+      padding: 0 16px;
+      padding-top: env(safe-area-inset-top, 0);
+      padding-left: max(16px, env(safe-area-inset-left, 0));
+      padding-right: max(16px, env(safe-area-inset-right, 0));
+    }
+    .tab-nav { padding: 0 16px; }
+    .roger-pill { display: none; }
+    .roger-banner { display: flex; }
+    .people-grid { grid-template-columns: 1fr; }
+    .pulse-grid { grid-template-columns: 1fr; }
+    .drawer {
+      width: 100vw;
+      padding-right: env(safe-area-inset-right, 0);
+    }
+    .drawer-header { padding: 16px 16px 12px; }
+    .drawer-body { padding: 16px 16px 24px; }
+    .freq-name { width: 100px; }
+    .team-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<h1 class="sr-only">Wavelength Team Dashboard</h1>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div class="header-top">
+    <div class="wordmark">
+      <svg class="wordmark-wave" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+        <path d="M2 14 C8 6, 14 6, 20 14 C26 22, 32 22, 38 14" stroke="#C4973A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M2 20 C8 12, 14 12, 20 20 C26 28, 32 28, 38 20" stroke="#2EADA4" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+      </svg>
+      Wavelength
+    </div>
+    <span class="team-badge">Antigravity</span>
+    <div class="header-spacer"></div>
+    <div class="roger-pill" id="roger-pill-desktop">
+      <span class="roger-dot" aria-hidden="true"></span>
+      <span id="roger-pill-text">Roger: Charlie's 78-point energy gap stands out. High flex capacity, but watch the cost.</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Tab Nav ── -->
+<nav class="tab-nav" role="tablist" aria-label="Dashboard views">
+  <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-people" id="btn-people" onclick="switchTab('people')">People</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-team" id="btn-team" onclick="switchTab('team')">Team</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-pulse" id="btn-pulse" onclick="switchTab('pulse')">Pulse</button>
+</nav>
+
+<!-- ── Roger Banner (mobile only) ── -->
+<div class="roger-banner" id="roger-banner-mobile" aria-live="polite">
+  <span class="roger-dot" aria-hidden="true"></span>
+  <span id="roger-banner-text">Roger: Charlie's 78-point energy gap stands out. High flex capacity, but watch the cost.</span>
+</div>
+
+<!-- ── Main ── -->
+<main class="main" id="main-content">
+
+  <!-- PEOPLE TAB -->
+  <section id="tab-people" class="tab-panel" role="tabpanel" aria-labelledby="btn-people" aria-hidden="false">
+    <h2 class="sr-only">People</h2>
+    <p class="tab-intro" id="people-intro"></p>
+    <div class="people-grid" id="people-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- TEAM TAB -->
+  <section id="tab-team" class="tab-panel" role="tabpanel" aria-labelledby="btn-team" aria-hidden="true">
+    <h2 class="sr-only">Team Composition</h2>
+    <div class="team-layout">
+
+      <!-- Stance distribution -->
+      <div class="team-card">
+        <h3 class="team-card-title">Stance Mix</h3>
+        <div class="team-card-sub">How the team sees and processes the world</div>
+        <div id="stance-bars"></div>
+        <div class="gap-flag">
+          <div class="gap-flag-label">Watch</div>
+          <div class="gap-flag-text">Six Sages means the team defaults to depth, meaning, and continuity. That's a strength. The cost: low urgency, minimal disruption energy, and only one Catalyst (Rick) to push hard pivots.</div>
+        </div>
+      </div>
+
+      <!-- Role distribution -->
+      <div class="team-card">
+        <h3 class="team-card-title">Role Balance</h3>
+        <div class="team-card-sub">How people prefer to operate and move work forward</div>
+        <div id="role-bars"></div>
+        <div class="gap-flag">
+          <div class="gap-flag-label">Watch</div>
+          <div class="gap-flag-text">Five Integrators create strong connective tissue. But the team has only one Originator (Trenton) generating net-new ideas. For creative or strategic work, that's a bottleneck worth knowing.</div>
+        </div>
+      </div>
+
+      <!-- What this team brings -->
+      <div class="team-wide-card">
+        <h3 class="team-card-title" style="margin-bottom: 6px;">What This Team Brings</h3>
+        <div class="team-card-sub" style="margin-bottom: 20px;">Plain-language read of the team's collective strengths and natural tendencies</div>
+        <ul class="insight-list">
+          <li class="insight-item">
+            <span class="insight-icon" aria-hidden="true">💡</span>
+            <span><strong>Deep thinkers who earn trust.</strong> The SAG-heavy makeup means most of the team leads with wisdom, context, and long-view thinking. People come to them for perspective.</span>
+          </li>
+          <li class="insight-item">
+            <span class="insight-icon" aria-hidden="true">🔗</span>
+            <span><strong>Strong at holding things together.</strong> Five Integrators means the team's natural instinct is to connect, synthesize, and keep people aligned. Projects rarely fall through the cracks.</span>
+          </li>
+          <li class="insight-item">
+            <span class="insight-icon" aria-hidden="true">📡</span>
+            <span><strong>Room reading is a team superpower.</strong> Brad (99.7), Roger (95.4), and Charlie (97.9) score at the top of the range for reading a room. This team pays attention.</span>
+          </li>
+          <li class="insight-item">
+            <span class="insight-icon" aria-hidden="true">🎯</span>
+            <span><strong>Nine of twelve recharge alone.</strong> Low energy-source scores across the board. They show up with presence, but recovery time matters. Build in space after big pushes.</span>
+          </li>
+          <li class="insight-item">
+            <span class="insight-icon" aria-hidden="true">⚡</span>
+            <span><strong>Charlie, Roger, and Dig carry the most range.</strong> These three move fluidly across stances and score high across the board. Put them on work that needs adaptability.</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PULSE TAB -->
+  <section id="tab-pulse" class="tab-panel" role="tabpanel" aria-labelledby="btn-pulse" aria-hidden="true">
+    <h2 class="sr-only">Energy Pulse</h2>
+    <p class="tab-intro">Energy gap measures the distance between how someone recharges and how they show up. A big gap means they're performing beyond their natural state, which takes a toll over time.</p>
+    <div class="pulse-grid" id="pulse-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Profile Drawer ── -->
+<div class="overlay" id="overlay" onclick="closeDrawer()" role="presentation"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Person profile">
+  <div class="drawer-header">
+    <div class="drawer-top">
+      <div class="drawer-name" id="drawer-name">—</div>
+      <button class="drawer-close" onclick="closeDrawer()" aria-label="Close profile">✕</button>
+    </div>
+    <div class="drawer-sub" id="drawer-sub">—</div>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <!-- Injected by JS -->
+  </div>
+</aside>
+
+<script>
+  /* ── Data ── */
+  const STANCE_COLORS = {
+    NAV: "#D4A843", ANC: "#2EADA4", CAT: "#7B6BA8", SEN: "#8B4A8B", SAG: "#7EC4A8"
+  };
+  const STANCE_NAMES = {
+    NAV: "Navigator", ANC: "Anchor", CAT: "Catalyst", SEN: "Sentinel", SAG: "Sage"
+  };
+  const ROLE_COLORS = {
+    Integrator: "#7EC4A8", Originator: "#D4A843", Director: "#7B6BA8",
+    Courier: "#2EADA4", Guardian: "#8B4A8B"
+  };
+
+  const U5_LABELS = {
+    SPE: "Decision Speed", SLF: "Self-Starting", SOC: "Social Energy",
+    FLX: "Flexibility", IND: "Independence", IDE: "Idea Generation",
+    FOL: "Follow-Through", REA: "Room Reading", BNC: "Bounce-Back", TRU: "Truth Delivery"
+  };
+
+  const TEAM = [
+    { id:"charlie_h", name:"Charlie H.", initials:"CH", star:true,
+      prime:"NAV", primeScore:88.7, primeArc:"Narrative Activator",
+      topRole:"Integrator", roleAlign:89.4,
+      role2:"Director", role2Align:81.3,
+      role3:"Originator", role3Align:81.2,
+      p5:{ Mobilize:90.1, Focus:81.3, Clarify:82.2, Fortify:82.5, Pivot:86.5 },
+      u5:{ SPE:86.5, SLF:88.4, SOC:83.3, FLX:85.3, IND:87.1, IDE:94.3, FOL:81.3, REA:97.9, BNC:80.0, TRU:82.2 },
+      z5s:{ ETS:15, BPS:93, BAS:22, EFS:65, EPS:81 },
+      arceq:{ Attune:71.5, Route:79.9, Calibrate:80.0 } },
+
+    { id:"john_g", name:"John G.", initials:"JG",
+      prime:"SAG", primeScore:81.3, primeArc:"Legacy Activator",
+      topRole:"Courier", roleAlign:81.0,
+      role2:"Integrator", role2Align:76.0,
+      role3:"Guardian", role3Align:74.8,
+      p5:{ Mobilize:73.8, Focus:78.7, Clarify:77.4, Fortify:75.0, Pivot:81.5 },
+      u5:{ SPE:81.5, SLF:75.8, SOC:76.5, FLX:76.4, IND:80.4, IDE:73.4, FOL:78.7, REA:80.2, BNC:78.5, TRU:77.4 },
+      z5s:{ ETS:15, BPS:17, BAS:92, EFS:73, EPS:76 },
+      arceq:{ Attune:87.2, Route:78.3, Calibrate:78.5 } },
+
+    { id:"collin_s", name:"Collin S.", initials:"CS",
+      prime:"SAG", primeScore:78.4, primeArc:"Complexity Clarifier",
+      topRole:"Integrator", roleAlign:76.8,
+      role2:"Guardian", role2Align:75.0,
+      role3:"Courier", role3Align:73.0,
+      p5:{ Mobilize:63.4, Focus:80.3, Clarify:76.1, Fortify:70.5, Pivot:71.8 },
+      u5:{ SPE:71.8, SLF:65.5, SOC:73.6, FLX:68.9, IND:69.8, IDE:61.1, FOL:80.3, REA:76.0, BNC:78.5, TRU:76.1 },
+      z5s:{ ETS:18, BPS:20, BAS:90, EFS:70, EPS:72 },
+      arceq:{ Attune:89.1, Route:76.1, Calibrate:78.5 } },
+
+    { id:"dig_r", name:"Dig R.", initials:"DR",
+      prime:"SAG", primeScore:82.3, primeArc:"Integrity Fulcrum",
+      topRole:"Integrator", roleAlign:82.9,
+      role2:"Originator", role2Align:82.2,
+      role3:"Director", role3Align:76.9,
+      p5:{ Mobilize:80.9, Focus:74.5, Clarify:84.4, Fortify:85.9, Pivot:85.9 },
+      u5:{ SPE:85.9, SLF:81.8, SOC:84.1, FLX:82.5, IND:72.6, IDE:81.6, FOL:74.5, REA:82.0, BNC:74.8, TRU:84.4 },
+      z5s:{ ETS:10, BPS:80, BAS:30, EFS:58, EPS:78 },
+      arceq:{ Attune:86.2, Route:79.2, Calibrate:74.8 } },
+
+    { id:"trenton_o", name:"Trenton O.", initials:"TO",
+      prime:"SAG", primeScore:66.9, primeArc:"Conversion Strategist",
+      topRole:"Originator", roleAlign:71.5,
+      role2:"Integrator", role2Align:67.5,
+      role3:"Director", role3Align:64.0,
+      p5:{ Mobilize:59.4, Focus:69.6, Clarify:67.5, Fortify:66.3, Pivot:62.5 },
+      u5:{ SPE:62.5, SLF:61.9, SOC:77.9, FLX:48.8, IND:58.0, IDE:52.9, FOL:69.6, REA:68.0, BNC:64.8, TRU:67.5 },
+      z5s:{ ETS:55, BPS:45, BAS:78, EFS:62, EPS:65 },
+      arceq:{ Attune:76.3, Route:61.7, Calibrate:64.8 } },
+
+    { id:"brad_a", name:"Brad A.", initials:"BA",
+      prime:"ANC", primeScore:74.8, primeArc:"Stalwart Executor",
+      topRole:"Director", roleAlign:72.2,
+      role2:"Courier", role2Align:70.2,
+      role3:"Originator", role3Align:66.8,
+      p5:{ Mobilize:56.5, Focus:73.8, Clarify:67.3, Fortify:62.8, Pivot:65.7 },
+      u5:{ SPE:65.7, SLF:69.7, SOC:65.5, FLX:59.5, IND:68.8, IDE:59.6, FOL:73.8, REA:99.7, BNC:70.1, TRU:67.3 },
+      z5s:{ ETS:12, BPS:15, BAS:88, EFS:68, EPS:70 },
+      arceq:{ Attune:72.9, Route:70.7, Calibrate:70.1 } },
+
+    { id:"roger_r", name:"Roger R.", initials:"RR",
+      prime:"SEN", primeScore:86.2, primeArc:"Values Steward",
+      topRole:"Director", roleAlign:89.1,
+      role2:"Integrator", role2Align:83.7,
+      role3:"Originator", role3Align:82.0,
+      p5:{ Mobilize:79.6, Focus:84.2, Clarify:84.0, Fortify:85.2, Pivot:81.8 },
+      u5:{ SPE:81.8, SLF:81.9, SOC:85.5, FLX:79.1, IND:85.7, IDE:75.4, FOL:84.2, REA:95.4, BNC:84.4, TRU:84.0 },
+      z5s:{ ETS:20, BPS:85, BAS:35, EFS:72, EPS:84 },
+      arceq:{ Attune:84.7, Route:84.9, Calibrate:84.4 } },
+
+    { id:"chris_c", name:"Chris C.", initials:"CC",
+      prime:"ANC", primeScore:86.1, primeArc:"Stalwart Executor",
+      topRole:"Integrator", roleAlign:84.7,
+      role2:"Courier", role2Align:83.0,
+      role3:"Guardian", role3Align:79.8,
+      p5:{ Mobilize:73.4, Focus:86.9, Clarify:78.9, Fortify:75.8, Pivot:81.6 },
+      u5:{ SPE:81.6, SLF:75.8, SOC:80.5, FLX:76.3, IND:81.4, IDE:74.4, FOL:86.9, REA:83.8, BNC:84.1, TRU:78.9 },
+      z5s:{ ETS:8, BPS:14, BAS:92, EFS:75, EPS:80 },
+      arceq:{ Attune:86.8, Route:81.3, Calibrate:84.1 } },
+
+    { id:"mark_r", name:"Mark R.", initials:"MR",
+      prime:"SAG", primeScore:73.5, primeArc:"Integrity Fulcrum",
+      topRole:"Guardian", roleAlign:71.9,
+      role2:"Integrator", role2Align:71.1,
+      role3:"Director", role3Align:70.5,
+      p5:{ Mobilize:67.3, Focus:70.9, Clarify:70.2, Fortify:67.1, Pivot:68.7 },
+      u5:{ SPE:68.7, SLF:63.9, SOC:75.2, FLX:61.2, IND:63.8, IDE:65.3, FOL:70.9, REA:84.7, BNC:70.4, TRU:70.2 },
+      z5s:{ ETS:22, BPS:18, BAS:85, EFS:60, EPS:68 },
+      arceq:{ Attune:74.2, Route:70.1, Calibrate:70.4 } },
+
+    { id:"luke_h", name:"Luke H.", initials:"LH",
+      prime:"SAG", primeScore:83.9, primeArc:"Continuity Synthesist",
+      topRole:"Courier", roleAlign:87.5,
+      role2:"Integrator", role2Align:83.4,
+      role3:"Originator", role3Align:79.4,
+      p5:{ Mobilize:80.2, Focus:80.7, Clarify:83.5, Fortify:81.0, Pivot:82.9 },
+      u5:{ SPE:82.9, SLF:83.5, SOC:80.8, FLX:84.1, IND:87.3, IDE:81.0, FOL:80.7, REA:82.3, BNC:80.1, TRU:83.5 },
+      z5s:{ ETS:25, BPS:75, BAS:40, EFS:70, EPS:80 },
+      arceq:{ Attune:90.7, Route:80.6, Calibrate:80.1 } },
+
+    { id:"josh_w", name:"Josh W.", initials:"JW",
+      prime:"NAV", primeScore:58.4, primeArc:"Narrative Activator",
+      topRole:"Integrator", roleAlign:60.9,
+      role2:"Originator", role2Align:57.8,
+      role3:"Courier", role3Align:52.8,
+      p5:{ Mobilize:62.2, Focus:54.8, Clarify:54.3, Fortify:54.6, Pivot:55.1 },
+      u5:{ SPE:55.1, SLF:58.5, SOC:57.4, FLX:49.9, IND:56.7, IDE:63.6, FOL:54.8, REA:38.5, BNC:51.8, TRU:54.3 },
+      z5s:{ ETS:60, BPS:55, BAS:82, EFS:45, EPS:50 },
+      arceq:{ Attune:52.6, Route:54.1, Calibrate:51.8 } },
+
+    { id:"rick_b", name:"Rick B.", initials:"RB",
+      prime:"CAT", primeScore:78.7, primeArc:"Adaptive Influencer",
+      topRole:"Courier", roleAlign:78.3,
+      role2:"Originator", role2Align:76.0,
+      role3:"Guardian", role3Align:71.0,
+      p5:{ Mobilize:78.7, Focus:69.6, Clarify:66.6, Fortify:70.8, Pivot:72.1 },
+      u5:{ SPE:72.1, SLF:79.3, SOC:86.3, FLX:71.5, IND:72.2, IDE:78.1, FOL:69.6, REA:51.7, BNC:73.0, TRU:66.6 },
+      z5s:{ ETS:70, BPS:65, BAS:60, EFS:55, EPS:72 },
+      arceq:{ Attune:69.5, Route:70.8, Calibrate:73.0 } },
+  ];
+
+  /* ── Helpers ── */
+  function stanceColor(s) { return STANCE_COLORS[s] || "#888"; }
+  function energyGap(p) { return Math.abs(p.z5s.BPS - p.z5s.ETS); }
+  function energyStatus(p) {
+    const gap = energyGap(p);
+    const ets = p.z5s.ETS;
+    const bps = p.z5s.BPS;
+    if (gap >= 60) return { label:"High drain risk", cls:"chip-alert" };
+    if (gap >= 40) return { label:"Watch energy cost", cls:"chip-watch" };
+    if (Math.abs(bps - ets) < 15) return { label:"Congruent", cls:"chip-congruent" };
+    return { label:"Stable", cls:"chip-stable" };
+  }
+
+  function topU5(p) {
+    return Object.entries(p.u5).sort((a,b)=>b[1]-a[1])[0];
+  }
+
+  /* Card-level insight: one short line per person */
+  function cardInsight(p) {
+    const sorted = Object.entries(p.u5).map(([k,v])=>({ k, v })).sort((a,b)=>b.v-a.v);
+    const top = U5_LABELS[sorted[0].k];
+    const gap = energyGap(p);
+    if (gap >= 60) return `${top} leads. ${gap}-point energy gap, high flex output at a cost.`;
+    if (gap >= 40) return `${top} leads. ${gap}-point energy gap worth watching.`;
+    if (p.z5s.BAS >= 85) return `${top} leads. Consistent baseline (${p.z5s.BAS}), low maintenance.`;
+    return `${top} leads. Sustainable energy pattern.`;
+  }
+
+  /* Roger line for drawer and roger-pill */
+  function rogerLine(p) {
+    const sorted = Object.entries(p.u5).map(([k,v])=>({ k, v })).sort((a,b)=>b.v-a.v);
+    const top3 = sorted.slice(0,3).map(x=>U5_LABELS[x.k]).join(", ");
+    const gap = energyGap(p);
+    if (gap >= 60) return `Top signals: ${top3}. The ${gap}-point energy gap is significant. High flex output over time takes a toll.`;
+    if (gap >= 40) return `Top signals: ${top3}. Flex gap worth monitoring, especially in high-demand stretches.`;
+    return `Top signals: ${top3}. Sustainable engagement pattern.`;
+  }
+
+  /* ── People Tab ── */
+  function renderPeople() {
+    // Set intro line
+    const watchCount = TEAM.filter(p => energyGap(p) >= 40).length;
+    document.getElementById("people-intro").textContent =
+      `${TEAM.length} people on this team. ${watchCount} have energy gaps worth watching.`;
+
+    const grid = document.getElementById("people-grid");
+    grid.innerHTML = TEAM.map(p => {
+      const sc = stanceColor(p.prime);
+      const gap = energyGap(p);
+      const insight = cardInsight(p);
+      const watchFlag = gap >= 60
+        ? `<div class="watch-flag">⚡ High energy gap (${gap} pts)</div>`
+        : gap >= 40
+        ? `<div class="watch-flag">⚡ Energy gap worth watching (${gap} pts)</div>`
+        : "";
+      return `
+        <button class="person-card" onclick="openDrawer('${p.id}')" aria-label="View profile for ${p.name}">
+          <div class="person-card-accent" style="background:${sc}"></div>
+          <div class="card-top">
+            <div class="initials-circle" style="border-color:${sc}44;color:${sc}">${p.initials}</div>
+            <div class="card-meta">
+              <div class="card-name">${p.name}${p.star?'<span class="star-badge" aria-label="Key person">★</span>':''}</div>
+              <div class="card-archetype">${p.primeArc} · ${STANCE_NAMES[p.prime]}</div>
+            </div>
+          </div>
+          <div class="card-insight">${insight}</div>
+          <div class="card-stats">
+            <div class="stat-item">
+              <span class="stat-label">Prime</span>
+              <span class="stat-value" style="color:${sc}">${p.primeScore}</span>
+            </div>
+            <div style="flex:1"></div>
+            <span class="role-chip">${p.topRole}</span>
+          </div>
+          ${watchFlag}
+        </button>`;
+    }).join("");
+  }
+
+  /* ── Team Tab ── */
+  function renderTeam() {
+    // Stance bars
+    const stanceCounts = {};
+    TEAM.forEach(p => { stanceCounts[p.prime] = (stanceCounts[p.prime]||0)+1; });
+    const maxStance = Math.max(...Object.values(stanceCounts));
+    const stanceOrder = ["NAV","ANC","CAT","SEN","SAG"];
+    const stanceBarsEl = document.getElementById("stance-bars");
+    stanceBarsEl.innerHTML = stanceOrder.map(s => {
+      const count = stanceCounts[s]||0;
+      const pct = (count/maxStance)*100;
+      const names = TEAM.filter(p=>p.prime===s).map(p=>p.name.split(" ")[0]).join(", ");
+      return `
+        <div class="stance-bar-row" title="${names}">
+          <div class="stance-name" style="color:${STANCE_COLORS[s]}">${STANCE_NAMES[s]}</div>
+          <div class="stance-bar-track" role="img" aria-label="${STANCE_NAMES[s]}: ${count} of ${TEAM.length}">
+            <div class="stance-bar-fill" style="width:${pct}%;background:${STANCE_COLORS[s]}"></div>
+          </div>
+          <div class="stance-count">${count}</div>
+        </div>`;
+    }).join("");
+
+    // Role bars
+    const roleCounts = {};
+    TEAM.forEach(p => { roleCounts[p.topRole] = (roleCounts[p.topRole]||0)+1; });
+    const maxRole = Math.max(...Object.values(roleCounts));
+    const roleOrder = ["Integrator","Courier","Director","Originator","Guardian"];
+    const roleBarsEl = document.getElementById("role-bars");
+    roleBarsEl.innerHTML = roleOrder.map(r => {
+      const count = roleCounts[r]||0;
+      const pct = (count/maxRole)*100;
+      const names = TEAM.filter(p=>p.topRole===r).map(p=>p.name.split(" ")[0]).join(", ");
+      return `
+        <div class="stance-bar-row" title="${names}">
+          <div class="stance-name" style="color:${ROLE_COLORS[r]||'#888'}">${r}</div>
+          <div class="stance-bar-track" role="img" aria-label="${r}: ${count} of ${TEAM.length}">
+            <div class="stance-bar-fill" style="width:${pct}%;background:${ROLE_COLORS[r]||'#888'}"></div>
+          </div>
+          <div class="stance-count">${count}</div>
+        </div>`;
+    }).join("");
+  }
+
+  /* ── Pulse Tab ── */
+  function renderPulse() {
+    const sorted = [...TEAM].sort((a,b) => energyGap(b)-energyGap(a));
+    const grid = document.getElementById("pulse-grid");
+    grid.innerHTML = sorted.map(p => {
+      const gap = energyGap(p);
+      const status = energyStatus(p);
+      const cardClass = status.cls === "chip-alert" ? "status-alert"
+                       : status.cls === "chip-watch" ? "status-watch" : "";
+      const firstName = p.name.split(" ")[0];
+
+      const isInverted = p.z5s.ETS > p.z5s.BPS;
+      let note = "";
+      if (gap >= 60) {
+        note = `${firstName} draws energy inward but shows up outward. That ${gap}-point gap is sustainable with enough recovery time, but wears down in high-demand stretches.`;
+      } else if (gap >= 40) {
+        note = `${gap}-point gap between recharge style and presence. Worth checking in on during busy cycles.`;
+      } else if (p.z5s.BAS >= 85) {
+        note = `Baseline is high (${p.z5s.BAS}). What you see is what you get. Consistent and low-maintenance.`;
+      } else if (isInverted) {
+        note = `Slightly more outward than inward (source ${p.z5s.ETS}, display ${p.z5s.BPS}). Naturally wired to engage. Genuinely ambivert range.`;
+      } else {
+        note = `Stable energy profile. Low gap, steady presence.`;
+      }
+
+      return `
+        <div class="pulse-card ${cardClass}">
+          <div class="pulse-header">
+            <div class="pulse-name">
+              <div class="pulse-initials" style="border-color:${stanceColor(p.prime)}44;color:${stanceColor(p.prime)}">${p.initials}</div>
+              <div class="pulse-person">${p.name}</div>
+            </div>
+            <span class="pulse-status-chip ${status.cls}">${status.label}</span>
+          </div>
+          <div class="energy-row">
+            <div class="energy-row-label">
+              <span class="energy-label">Recharges (source)</span>
+              <span class="energy-val">${p.z5s.ETS}</span>
+            </div>
+            <div class="energy-track"><div class="energy-fill fill-source" style="width:${p.z5s.ETS}%"></div></div>
+          </div>
+          <div class="energy-row">
+            <div class="energy-row-label">
+              <span class="energy-label">Shows up (display)</span>
+              <span class="energy-val">${p.z5s.BPS}</span>
+            </div>
+            <div class="energy-track"><div class="energy-fill fill-display" style="width:${p.z5s.BPS}%"></div></div>
+          </div>
+          <div class="energy-row">
+            <div class="energy-row-label">
+              <span class="energy-label">Flex capacity</span>
+              <span class="energy-val">${p.z5s.EFS}</span>
+            </div>
+            <div class="energy-track"><div class="energy-fill fill-flex" style="width:${p.z5s.EFS}%"></div></div>
+          </div>
+          <div class="pulse-note">${note}</div>
+        </div>`;
+    }).join("");
+  }
+
+  /* ── Drawer ── */
+  let lastFocusedElement = null;
+
+  function openDrawer(id) {
+    const p = TEAM.find(x => x.id === id);
+    if (!p) return;
+
+    lastFocusedElement = document.activeElement;
+    const sc = stanceColor(p.prime);
+    document.getElementById("drawer-name").textContent = p.name + (p.star ? " ★" : "");
+    document.getElementById("drawer-name").style.color = p.star ? "var(--gold-light)" : "var(--text)";
+    document.getElementById("drawer-sub").innerHTML =
+      `<span class="drawer-stance-pip" style="background:${sc}"></span>${p.primeArc} · ${STANCE_NAMES[p.prime]}`;
+
+    // Top frequencies
+    const freqSorted = Object.entries(p.u5).sort((a,b)=>b[1]-a[1]);
+
+    document.getElementById("drawer-body").innerHTML = `
+      <div class="drawer-section">
+        <div class="roger-insight">
+          <div class="roger-label">Roger Says</div>
+          <div class="roger-text">${rogerLine(p)}</div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">Roles</div>
+        <div class="role-tag" style="border-color:${ROLE_COLORS[p.topRole]}33;color:${ROLE_COLORS[p.topRole]}">
+          <span class="role-tag-dot" style="background:${ROLE_COLORS[p.topRole]}"></span>
+          ${p.topRole} <span class="role-tag-score">${p.roleAlign}</span>
+        </div>
+        <div class="role-tag">
+          <span class="role-tag-dot" style="background:${ROLE_COLORS[p.role2]||'#888'}"></span>
+          ${p.role2} <span class="role-tag-score">${p.role2Align}</span>
+        </div>
+        <div class="role-tag">
+          <span class="role-tag-dot" style="background:${ROLE_COLORS[p.role3]||'#888'}"></span>
+          ${p.role3} <span class="role-tag-score">${p.role3Align}</span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">Top Frequencies</div>
+        ${freqSorted.slice(0,5).map(([k,v]) => `
+          <div class="freq-row">
+            <span class="freq-name">${U5_LABELS[k]}</span>
+            <div class="freq-bar-track"><div class="freq-bar-fill" style="width:${v}%;background:${sc}"></div></div>
+            <span class="freq-val">${v}</span>
+          </div>`).join("")}
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">Energy</div>
+        <div style="margin-bottom:8px">
+          ${["ETS","BPS","EFS"].map(k => {
+            const labels = { ETS:"Recharges at", BPS:"Shows up at", EFS:"Flex capacity" };
+            const fills = { ETS:"fill-source", BPS:"fill-display", EFS:"fill-flex" };
+            return `
+              <div class="energy-row">
+                <div class="energy-row-label">
+                  <span class="energy-label">${labels[k]}</span>
+                  <span class="energy-val">${p.z5s[k]}</span>
+                </div>
+                <div class="energy-track"><div class="energy-fill ${fills[k]}" style="width:${p.z5s[k]}%"></div></div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">Power Levers</div>
+        ${Object.entries(p.p5).map(([k,v]) => {
+          const pLabels = {Mobilize:"Influence", Focus:"Focus\u2013Finish", Clarify:"Precision", Fortify:"Trust Building", Pivot:"Decision Speed"};
+          return `
+            <div class="freq-row">
+              <span class="freq-name">${pLabels[k]||k}</span>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:${v}%;background:${sc}"></div></div>
+              <span class="freq-val">${v}</span>
+            </div>`;
+        }).join("")}
+      </div>`;
+
+    document.getElementById("overlay").classList.add("open");
+    document.getElementById("drawer").classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    // Focus the close button
+    requestAnimationFrame(() => {
+      document.querySelector(".drawer-close").focus();
+    });
+  }
+
+  function closeDrawer() {
+    document.getElementById("overlay").classList.remove("open");
+    document.getElementById("drawer").classList.remove("open");
+    document.body.style.overflow = "";
+
+    // Return focus to the card that opened the drawer
+    if (lastFocusedElement) {
+      lastFocusedElement.focus();
+      lastFocusedElement = null;
+    }
+  }
+
+  /* ── Focus Trap for Drawer ── */
+  document.getElementById("drawer").addEventListener("keydown", function(e) {
+    if (e.key !== "Tab") return;
+    const focusable = this.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  /* ── Tabs ── */
+  function switchTab(name) {
+    const tabs = ["people","team","pulse"];
+    tabs.forEach(t => {
+      const btn = document.getElementById("btn-" + t);
+      const panel = document.getElementById("tab-" + t);
+      const isActive = t === name;
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      panel.setAttribute("aria-hidden", isActive ? "false" : "true");
+    });
+    // Update URL hash without scrolling
+    history.replaceState(null, "", "#" + name);
+  }
+
+  /* ── Tab keyboard nav (arrow keys) ── */
+  document.querySelector('[role="tablist"]').addEventListener("keydown", function(e) {
+    const tabs = Array.from(this.querySelectorAll('[role="tab"]'));
+    const tabNames = ["people","team","pulse"];
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1) return;
+
+    let newIdx = idx;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      newIdx = (idx + 1) % tabs.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      newIdx = (idx - 1 + tabs.length) % tabs.length;
+    } else if (e.key === "Home") {
+      newIdx = 0;
+    } else if (e.key === "End") {
+      newIdx = tabs.length - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    tabs[newIdx].focus();
+    switchTab(tabNames[newIdx]);
+  });
+
+  /* ── Init ── */
+  // Restore tab from hash
+  const hash = location.hash.replace("#", "");
+  const validTabs = ["people","team","pulse"];
+  if (validTabs.includes(hash)) {
+    switchTab(hash);
+  }
+
+  renderPeople();
+  renderTeam();
+  renderPulse();
+
+  // Keyboard close
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+</script>
+</body>
+</html>
